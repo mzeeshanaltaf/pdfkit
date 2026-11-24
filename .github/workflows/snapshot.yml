@@ -79,6 +79,19 @@ jobs:
           echo "name=${name}" >> "$GITHUB_OUTPUT"
           echo "Snapshot name: ${name}"
 
+      # `--with daytona` must install the SDK the backend is locked to, never
+      # whatever PyPI calls latest: SDK 2.0 moved `CreateSandboxFromSnapshotParams`
+      # out of the package root and broke the 2026-11-23 warm run while the
+      # app itself, pinned in uv.lock, was fine. Read from uv.lock rather than
+      # repeated here, so a bump there (which also renames the snapshot) moves
+      # both together.
+      - name: Pin the Daytona SDK to the backend's locked version
+        run: |
+          set -euo pipefail
+          v=$(uv run --no-project python -c "import tomllib; print(next(p['version'] for p in tomllib.load(open('uv.lock', 'rb'))['package'] if p['name'] == 'daytona'))")
+          echo "DAYTONA_SDK=daytona[v0-sdk]==${v}" >> "$GITHUB_ENV"
+          echo "Daytona SDK: ${v}"
+
       # --skip-existing makes a re-run on unchanged inputs a no-op rather than
       # an error: the name is the content, so a snapshot already carrying it
       # was built from exactly these three files.
@@ -87,7 +100,7 @@ jobs:
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
         run: |
           set -euo pipefail
-          uv run --no-project --with daytona python scripts/build_snapshot.py \
+          uv run --no-project --with "${DAYTONA_SDK}" python scripts/build_snapshot.py \
             --name "${{ steps.name.outputs.name }}" --skip-existing
 
       # The same spot-check the original hand-built snapshot got: a throwaway
@@ -99,7 +112,7 @@ jobs:
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
         run: |
           set -euo pipefail
-          uv run --no-project --with daytona python scripts/build_snapshot.py \
+          uv run --no-project --with "${DAYTONA_SDK}" python scripts/build_snapshot.py \
             --name "${{ steps.name.outputs.name }}" --verify
 
       - name: Say what an operator has to do next
@@ -138,6 +151,14 @@ jobs:
         with:
           enable-cache: true
 
+      # Same pin as in `build` — see the comment there.
+      - name: Pin the Daytona SDK to the backend's locked version
+        run: |
+          set -euo pipefail
+          v=$(uv run --no-project python -c "import tomllib; print(next(p['version'] for p in tomllib.load(open('uv.lock', 'rb'))['package'] if p['name'] == 'daytona'))")
+          echo "DAYTONA_SDK=daytona[v0-sdk]==${v}" >> "$GITHUB_ENV"
+          echo "Daytona SDK: ${v}"
+
       # Recomputed rather than taken from `build`, because on the cron path
       # `build` did not run. Same three files, same function, same answer.
       - name: Keep the current snapshot active
@@ -147,7 +168,7 @@ jobs:
           set -euo pipefail
           name=$(uv run --no-project python scripts/build_snapshot.py --print-name)
           echo "Warming ${name}"
-          uv run --no-project --with daytona python scripts/build_snapshot.py \
+          uv run --no-project --with "${DAYTONA_SDK}" python scripts/build_snapshot.py \
             --name "${name}" --warm
 
       # GitHub disables scheduled workflows after 60 days without repository

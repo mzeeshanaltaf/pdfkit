@@ -131,7 +131,7 @@ RATE_LIMIT_MAX_CLIENTS = int(os.getenv("RATE_LIMIT_MAX_CLIENTS", "4096"))
 # makes `monkeypatch` silently useless in tests.
 DAYTONA_ENABLED = os.getenv("DAYTONA_ENABLED", "false").lower() == "true"
 DAYTONA_API_KEY = os.getenv("DAYTONA_API_KEY", "")
-DAYTONA_API_URL = os.getenv("DAYTONA_API_URL", "https://app.daytona.io/api")
+# No DAYTONA_API_URL: SDK 2.x always talks to Daytona Cloud and refuses one.
 DAYTONA_TARGET = os.getenv("DAYTONA_TARGET", "eu")
 DAYTONA_SNAPSHOT = os.getenv("DAYTONA_SNAPSHOT", "pdfkit-toolchain")
 

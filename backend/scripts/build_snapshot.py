@@ -1,6 +1,9 @@
 """Build the `pdfkit-toolchain` Daytona snapshot from this repo's Dockerfile.
 
-    DAYTONA_API_KEY=... uv run --with daytona python scripts/build_snapshot.py
+    DAYTONA_API_KEY=... uv run --no-project --with "daytona[v0-sdk]==2.1.0" \
+        python scripts/build_snapshot.py
+
+(The SDK version is whatever `uv.lock` pins; the workflow reads it from there.)
 
 Offloading cannot work without this. Daytona's stock snapshots carry no
 Ghostscript, no Tesseract and no OCRmyPDF, so `app/tools/remote_job.py` cannot
@@ -111,13 +114,23 @@ def hashed_name() -> str:
     return f"{NAME_PREFIX}-{content_hash()}"
 
 
-def _client_config(DaytonaConfig):  # noqa: N803 — the class, imported lazily
-    """The same credentials and region `app.services.offload` uses."""
-    return DaytonaConfig(
-        api_key=config.DAYTONA_API_KEY,
-        api_url=config.DAYTONA_API_URL,
-        target=config.DAYTONA_TARGET or None,
-    )
+def _client():
+    """The SDK root and its ``v0`` client, with `app.services.offload`'s credentials.
+
+    ``v0`` for the same reason the app uses it: that is the platform this
+    account's snapshots live on (see ``offload._daytona``). The root is what
+    gets closed. The region is not on the client any more; it goes on each
+    create, as :data:`_TARGET`.
+    """
+    from daytona import AsyncDaytona, DaytonaConfig
+
+    root = AsyncDaytona(DaytonaConfig(api_key=config.DAYTONA_API_KEY))
+    return root, root.v0
+
+
+#: Where sandboxes and snapshots are created — the region offload.py uses.
+#: Empty means "the organization's default", hence None rather than "".
+_TARGET = config.DAYTONA_TARGET or None
 
 
 def stage_body(dockerfile: str, name: str) -> tuple[str, list[str]]:
@@ -173,9 +186,9 @@ async def warm(name: str) -> None:
     thing that counts as use - no upload, no command, no work - and is what
     the workflow's weekly cron runs.
     """
-    from daytona import AsyncDaytona, CreateSandboxFromSnapshotParams, DaytonaConfig
+    from daytona.v0 import CreateSandboxFromSnapshotParams
 
-    client = AsyncDaytona(_client_config(DaytonaConfig))
+    root, client = _client()
     sandbox = None
     try:
         sandbox = await client.create(
@@ -188,6 +201,7 @@ async def warm(name: str) -> None:
                 # interrupted by a cancelled CI job is swept up by the next
                 # backend startup exactly like any other orphan.
                 labels={"app": "pdfkit", "job": "warm"},
+                target=_TARGET,
             )
         )
         print(f"{name} is warm (sandbox {sandbox.id})")
@@ -195,17 +209,11 @@ async def warm(name: str) -> None:
         if sandbox is not None:
             await sandbox.delete()
             print("sandbox deleted")
-        await client.close()
+        await root.close()
 
 
 async def build(name: str, rebuild: bool, skip_existing: bool = False) -> None:
-    from daytona import (
-        AsyncDaytona,
-        CreateSnapshotParams,
-        DaytonaConfig,
-        Image,
-        Resources,
-    )
+    from daytona.v0 import CreateSnapshotParams, Image, Resources
 
     image_name, commands = flatten()
     print(f"toolchain stage: FROM {image_name}, {len(commands)} commands")
@@ -215,7 +223,7 @@ async def build(name: str, rebuild: bool, skip_existing: bool = False) -> None:
         if not (PACKAGE_ROOT / required).is_file():
             raise SystemExit(f"{required} is missing; the build context needs it")
 
-    client = AsyncDaytona(_client_config(DaytonaConfig))
+    root, client = _client()
     try:
         if skip_existing and not rebuild and await exists(client, name):
             # The idempotent path, and the one a re-run on unchanged inputs
@@ -245,6 +253,8 @@ async def build(name: str, rebuild: bool, skip_existing: bool = False) -> None:
                     memory=config.DAYTONA_SANDBOX_MEMORY_GB,
                     disk=config.DAYTONA_SANDBOX_DISK_GB,
                 ),
+                # What the client-wide `target` used to set implicitly.
+                region_id=_TARGET,
                 # No `entrypoint=` here — it is in the Dockerfile content, and
                 # passing both is rejected outright.
             ),
@@ -253,14 +263,14 @@ async def build(name: str, rebuild: bool, skip_existing: bool = False) -> None:
         print(f"\n{name} is built. Confirm it before wiring anything to it:")
         print("  python scripts/build_snapshot.py --verify")
     finally:
-        await client.close()
+        await root.close()
 
 
 async def verify(name: str) -> None:
     """Prove the snapshot can actually do the work, on a throwaway sandbox."""
-    from daytona import AsyncDaytona, CreateSandboxFromSnapshotParams, DaytonaConfig
+    from daytona.v0 import CreateSandboxFromSnapshotParams
 
-    client = AsyncDaytona(_client_config(DaytonaConfig))
+    root, client = _client()
     sandbox = None
     try:
         sandbox = await client.create(
@@ -270,6 +280,7 @@ async def verify(name: str) -> None:
                 auto_stop_interval=config.DAYTONA_AUTO_STOP_MINUTES,
                 ttl_minutes=config.DAYTONA_TTL_MINUTES,
                 labels={"app": "pdfkit", "job": "verify"},
+                target=_TARGET,
             )
         )
         print(f"sandbox {sandbox.id} is up")
@@ -289,7 +300,7 @@ async def verify(name: str) -> None:
         if sandbox is not None:
             await sandbox.delete()
             print("sandbox deleted")
-        await client.close()
+        await root.close()
 
 
 def main() -> int:

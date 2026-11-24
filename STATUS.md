@@ -1,6 +1,46 @@
 # Status
 
-Last updated: 2026-09-21 (Phase 11 part 4 — offload visibility: placement in the admin dashboard)
+Last updated: 2026-11-24 (maintenance: Daytona SDK 2.x; Phase 11 part 4 below is unchanged)
+
+## Maintenance: Daytona SDK 0.214 → 2.1.0 (2026-11-24)
+
+**Why.** The 2026-11-23 weekly `warm` run failed: `snapshot.yml` installed the SDK
+unpinned (`--with daytona`), PyPI's latest became 2.x, and 2.0 removed
+`CreateSandboxFromSnapshotParams` (and every other request type) from the package
+root. The app itself was unaffected — it was pinned to `0.214.0` in `uv.lock`.
+
+**What 2.x is.** Two APIs in one package. `daytona.v0` is the 0.x API, bundled
+(needs the `v0-sdk` extra); `daytona.v2` is a *different Daytona platform* at
+`api.daytona.com` — "images" are what v0 calls snapshots, v2 "snapshots" are
+memory snapshots of sandboxes, and it has its own keys. **This account's key is
+rejected by every v2 endpoint (`AuthenticationError: unauthorized`)**, so the
+backend is on **SDK 2.1.0 via the `v0` namespace**: same platform, key, snapshots
+and sandboxes as before. Moving to native v2 would need a v2 key/project from
+Daytona, Linux sandboxes enabled for the org, the toolchain rebuilt as a v2 image,
+and a rewrite of `_DaytonaPool`, `build_snapshot.py` and the workflow.
+
+**Changes.**
+- `pyproject.toml`: `daytona[v0-sdk]==2.1.0` (lock also bumped anyio, pydantic,
+  aiohttp, which 2.1.0 requires).
+- `offload._daytona()` holds the root `AsyncDaytona` and returns its `.v0`; request
+  types are imported from `daytona.v0`. Tests' fake client stands in for that `.v0`.
+- 2.x refuses an API URL on the config and deprecated the client-wide `target`, so
+  `DAYTONA_API_URL` is gone from backend config/compose (the frontend still reads
+  it for its own REST call) and `DAYTONA_TARGET` now goes on each create
+  (`target=`) and snapshot build (`region_id=`) — what the client used to do.
+- `snapshot.yml` reads the locked version from `uv.lock` and installs
+  `daytona[v0-sdk]==<that>`; it can no longer float ahead of the backend.
+
+**Verified.** 225 tests pass (the 70 skips are all toolchain/live-key tests). Live,
+against the account through the new path: `--warm` on
+`pdfkit-toolchain-c0b19810897b`, and one `_DaytonaPool` lifecycle — provision with
+labels + target, upload/download round trip, streamed command with stdout/stderr
+delivered separately and interleaved plus exit code 7 reported, blocking exec, dispose.
+
+**Operator step.** The lock change renames the snapshot to
+`pdfkit-toolchain-c36b2f0311d2`; the push builds and verifies it. Then set
+`DAYTONA_SNAPSHOT` to that in Coolify and redeploy. Until then the old snapshot keeps
+working (the sandbox never imports the SDK, only the toolchain).
 
 ## Current phase
 

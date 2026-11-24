@@ -91,7 +91,8 @@ services:
       # not a misconfiguration - it is the default posture.
       DAYTONA_ENABLED: ${DAYTONA_ENABLED:-false}
       DAYTONA_API_KEY: ${DAYTONA_API_KEY:-}
-      DAYTONA_API_URL: ${DAYTONA_API_URL:-https://app.daytona.io/api}
+      # No DAYTONA_API_URL here: the backend's SDK (2.x) always talks to
+      # Daytona Cloud. The frontend still reads it, for its own REST call.
       DAYTONA_TARGET: ${DAYTONA_TARGET:-eu}
       # Content-hashed and built by .github/workflows/snapshot.yml; set by
       # hand from that run's summary, never automatically. See .env.example.

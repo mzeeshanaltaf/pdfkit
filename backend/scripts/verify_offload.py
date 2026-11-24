@@ -120,19 +120,17 @@ class Frames(progress.NullPublisher):
 
 
 async def sandboxes_alive() -> set[str]:
-    from daytona import AsyncDaytona, DaytonaConfig, ListSandboxesQuery
+    from daytona import AsyncDaytona, DaytonaConfig
+    from daytona.v0 import ListSandboxesQuery
 
-    client = AsyncDaytona(
-        DaytonaConfig(
-            api_key=config.DAYTONA_API_KEY,
-            api_url=config.DAYTONA_API_URL,
-            target=config.DAYTONA_TARGET or None,
-        )
-    )
+    # v0 for the reason offload._daytona gives: it is where the app's sandboxes are.
+    root = AsyncDaytona(DaytonaConfig(api_key=config.DAYTONA_API_KEY))
     try:
-        return {sandbox.id async for sandbox in client.list(ListSandboxesQuery(limit=100))}
+        return {
+            sandbox.id async for sandbox in root.v0.list(ListSandboxesQuery(limit=100))
+        }
     finally:
-        await client.close()
+        await root.close()
 
 
 def words(data: bytes) -> list[str]:

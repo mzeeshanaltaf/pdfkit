@@ -988,12 +988,25 @@ def _without_caches(entry: tarfile.TarInfo) -> tarfile.TarInfo | None:
 # --- Daytona -----------------------------------------------------------------
 
 
+_root: Any = None
 _client: Any = None
-_client_key: tuple[str, str] | None = None
+_client_key: str | None = None
 
 
 def _daytona() -> Any:
-    """This process's Daytona client, built on first use.
+    """This process's Daytona client — the SDK's ``v0`` namespace — built on first use.
+
+    **v0, not v2.** SDK 2.x carries two APIs: ``.v0`` is the 0.x API bundled
+    inside it, and the platform this account's key, snapshots and sandboxes
+    live on; ``.v2`` is a separate Daytona platform (images instead of
+    snapshots, its own keys) that the current key is rejected by. So
+    everything below speaks v0, and the request-shaped types come from
+    ``daytona.v0``. The root client is held as well as its ``.v0`` because it
+    is what owns that namespace client.
+
+    SDK 2.x takes no API URL (it always talks to Daytona Cloud) and no longer
+    wants a region on the client: ``DAYTONA_TARGET`` goes on each create
+    instead, in :meth:`_DaytonaPool._create`.
 
     A singleton so the TLS connection pool is reused across requests, which is
     part of what makes the measured 60 MB/s a per-transfer number rather than a
@@ -1015,19 +1028,11 @@ def _daytona() -> Any:
     """
     from daytona import AsyncDaytona, DaytonaConfig
 
-    global _client, _client_key
-    key = (config.DAYTONA_API_KEY, config.DAYTONA_API_URL)
+    global _root, _client, _client_key
+    key = config.DAYTONA_API_KEY
     if _client is None or _client_key != key:
-        _client = AsyncDaytona(
-            DaytonaConfig(
-                api_key=config.DAYTONA_API_KEY,
-                api_url=config.DAYTONA_API_URL,
-                # Where sandboxes are created. The SDK carries this on the
-                # client rather than on each create call, and an empty string
-                # means "the organization's default region", not "no region".
-                target=config.DAYTONA_TARGET or None,
-            )
-        )
+        _root = AsyncDaytona(DaytonaConfig(api_key=key))
+        _client = _root.v0
         _client_key = key
     return _client
 
@@ -1085,7 +1090,7 @@ async def _sweep() -> int:
     paginated async iterator, and deleting out from under its cursor is not a
     thing worth finding out the behaviour of.
     """
-    from daytona import ListSandboxesQuery
+    from daytona.v0 import ListSandboxesQuery
 
     orphans = [
         sandbox
@@ -1161,7 +1166,7 @@ class _DaytonaPool:
             return await self._create()
 
     async def _create(self) -> str:
-        from daytona import CreateSandboxFromSnapshotParams
+        from daytona.v0 import CreateSandboxFromSnapshotParams
 
         # No cpu/memory/disk here: the API rejects them alongside a snapshot
         # ("Cannot specify Sandbox resources when using a snapshot"). A
@@ -1179,6 +1184,10 @@ class _DaytonaPool:
                 # What `sweep_orphans` matches on, and the only thing that
                 # tells a sandbox of ours from anything else on the account.
                 labels=dict(LABELS),
+                # Where the sandbox runs. Per create since SDK 2.x deprecated
+                # the client-wide `target`; an empty string means "the
+                # organization's default region", not "no region".
+                target=config.DAYTONA_TARGET or None,
             ),
             timeout=config.DAYTONA_PROVISION_TIMEOUT_SECONDS,
         )
@@ -1222,7 +1231,7 @@ class _DaytonaPool:
         onto the command line — which is why everything interpolated here is
         quoted.
         """
-        from daytona import SessionExecuteRequest
+        from daytona.v0 import SessionExecuteRequest
 
         process = self._sandboxes[sandbox_id].process
         if on_line is None:

@@ -27,7 +27,13 @@ dependencies = [
     # release - session exec with run_async returning a command id, and
     # get_session_command_logs_async delivering stdout and stderr as separate
     # incremental callbacks. Neither is guaranteed by semver.
-    "daytona==0.214.0",
+    #
+    # SDK 2.x, driven through its `daytona.v0` namespace — the 0.x API bundled
+    # inside it, which is the platform this account's key, snapshots and
+    # sandboxes live on. The `v2` namespace is a different Daytona platform
+    # (images rather than snapshots, its own keys) that the current key is
+    # rejected by. `v0-sdk` is the extra that namespace needs.
+    "daytona[v0-sdk]==2.1.0",
     # Posts sandbox telemetry to the Next app (app/services/sandbox_stats.py).
     # Already resolved transitively via `daytona`, so this is a declaration,
     # not a new resolution — but relying on a transitive is exactly what
