@@ -37,10 +37,13 @@ against the account through the new path: `--warm` on
 labels + target, upload/download round trip, streamed command with stdout/stderr
 delivered separately and interleaved plus exit code 7 reported, blocking exec, dispose.
 
-**Operator step.** The lock change renames the snapshot to
-`pdfkit-toolchain-c36b2f0311d2`; the push builds and verifies it. Then set
-`DAYTONA_SNAPSHOT` to that in Coolify and redeploy. Until then the old snapshot keeps
-working (the sandbox never imports the SDK, only the toolchain).
+**Deployed (2026-11-24).** The lock change renamed the snapshot to
+`pdfkit-toolchain-c36b2f0311d2`; the push's workflow run built and verified it, and
+production `DAYTONA_SNAPSHOT` (Coolify app `b1s6cgebvkpxxrzzjp2d2244`) was moved to it
+and redeployed. Confirmed in the running backend: SDK 2.1.0, `/health` reports the new
+snapshot, and the startup orphan sweep (a live v0 `list`) ran clean. Production had
+been on `pdfkit-toolchain-04701fea2e5e` — the Nov 16 `c0b19810897b` build was never
+wired in. Both older snapshots are now unused on the Daytona account.
 
 ## Current phase
 
