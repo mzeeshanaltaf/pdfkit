@@ -27,7 +27,16 @@ length, which is why it was not noticed. Fix: backend exposes `Content-Encoding`
 guarded by `tests/test_cors.py`) and the check skips encoded bodies. Both services deploy together.
 
 **Release.** Repo licensed MIT (`LICENSE`, also shipped in `mcp/`). npm publish runs from tag
-`mcp-v<version>` via `.github/workflows/mcp-publish.yml`, which needs the `NPM_TOKEN` repo secret.
+`mcp-v<version>` via `.github/workflows/mcp-publish.yml`, which needs the `NPM_TOKEN` repo secret. The account
+enforces 2FA on publish, so that token **must** be a granular token with "Bypass 2FA" ticked — the first run
+failed `EOTP` without it. A brand-new package sits at a `0.0.0-stage` placeholder for a few minutes after
+publishing while npm processes it; that is not a failure.
+
+**Deployed 2026-12-02.** Commits `5e10ee2` (license), `e3bc36c` (download fix), `ffa2b37` (MCP + `/mcp`) pushed
+to main and live. Fix re-verified in headless Edge on the live origin: `Content-Encoding: gzip` now readable,
+the 4,210-byte Markdown result accepted, and the live Compress page loads the fixed chunk. `/mcp` live with
+sitemap, `llms.txt`, header/footer links. `pdfkit-mcp-server@0.1.0` published from tag `mcp-v0.1.0` with
+provenance (sigstore log index 4218144765).
 
 ## Maintenance: Daytona SDK 0.214 → 2.1.0 (2026-11-24)
 
