@@ -15,8 +15,11 @@ export const MCP_COMMAND = `npx -y ${MCP_PACKAGE}`;
  * CLI (`claude.ps1`, `codex.ps1`), and the CLI then rejects `-y` as an unknown option. A
  * double-quoted `"--"` reaches the CLI as `--` in PowerShell, Command Prompt and POSIX shells
  * alike; single quotes would not, because cmd passes them through literally.
+ *
+ * `--scope user` because Claude Code's default scope ties the server to the exact folder the
+ * command ran in, so it silently fails to load everywhere else.
  */
-export const CLAUDE_ADD_COMMAND = `claude mcp add pdfkit "--" ${MCP_COMMAND}`;
+export const CLAUDE_ADD_COMMAND = `claude mcp add --scope user pdfkit "--" ${MCP_COMMAND}`;
 export const CODEX_ADD_COMMAND = `codex mcp add pdfkit "--" ${MCP_COMMAND}`;
 export const MCP_NODE_VERSION = "20.3";
 
@@ -75,10 +78,10 @@ export const MCP_CLIENTS: McpClient[] = [
   {
     id: "claude-code",
     name: "Claude Code",
-    where: "Run in your project folder",
+    where: "Run once, from any folder",
     language: "shell",
     code: CLAUDE_ADD_COMMAND,
-    note: `Works as-is in PowerShell, Command Prompt, bash and zsh. Keep the quotes around "--": PowerShell drops a bare -- and the command then fails with "unknown option '-y'". Add --scope project to share it with your team through .mcp.json. On native Windows, if the server does not connect, wrap npx in cmd /c: claude mcp add pdfkit "--" cmd /c ${MCP_COMMAND}`,
+    note: `Works as-is in PowerShell, Command Prompt, bash and zsh. Keep the quotes around "--": PowerShell drops a bare -- and the command then fails with "unknown option '-y'". --scope user makes the server available in every project; without it, only the folder you ran the command in gets it. To share it with your team through .mcp.json, use --scope project instead. On native Windows, if the server does not connect, wrap npx in cmd /c: claude mcp add --scope user pdfkit "--" cmd /c ${MCP_COMMAND}`,
   },
   {
     id: "codex",

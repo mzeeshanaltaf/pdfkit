@@ -9,8 +9,10 @@ Full setup guide for every client: **https://pdfkit.zeeshanai.cloud/mcp**
 Requires Node.js 20.3 or newer.
 
 ```bash
-claude mcp add pdfkit "--" npx -y pdfkit-mcp-server
+claude mcp add --scope user pdfkit "--" npx -y pdfkit-mcp-server
 ```
+
+`--scope user` makes the server available in every project. Without it, Claude Code adds it only to the folder you ran the command in.
 
 The quotes around `"--"` let the same line work in PowerShell, which otherwise drops a bare `--` and fails with `unknown option '-y'`.
 
