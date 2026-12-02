@@ -1,6 +1,33 @@
 # Status
 
-Last updated: 2026-11-24 (maintenance: Daytona SDK 2.x; Phase 11 part 4 below is unchanged)
+Last updated: 2026-12-02 (MCP server added; Phase 11 part 4 below is unchanged)
+
+## MCP server for coding agents (2026-12-02)
+
+**What.** `mcp/`: a stdio MCP server, `pdfkit-mcp-server` (TypeScript, MCP SDK v2.4, Node ≥ 20.3), exposing
+all 12 tools plus `pdfkit_info` and `pdfkit_list_ocr_languages` to Claude Code, Cursor, Codex, VS Code etc.
+Decisions (user-confirmed): **local stdio package** (a hosted endpoint cannot read local files), **anonymous
+auth like the site** (no API keys, same rate limits, no backend change), **all 12 tools** (browser tools run
+locally inside the package), **public npm**. Website: new `/mcp` setup page (+ header/footer/mobile-menu
+links, sitemap entry, landing strip, `llms.txt` section; `llms.txt`'s stale "English only" OCR line fixed).
+
+**Verified.** `npm run smoke` passes against production: all 15 tools, live OCR progress notifications,
+protect→unlock round trip (password absent from results), and the refusals (outside-root path, `../`
+escape, non-PDF `secrets.env`, output outside root, encrypted input to a local tool, no-overwrite naming).
+Page numbers/rotation rendered and inspected visually. `npm pack` (27.7 kB, dist only) installed into a
+scratch project and answered `initialize` + `tools/list` through its bin shim. Frontend `tsc`, `eslint`,
+`next build` clean; `/mcp` screenshotted at desktop and mobile.
+
+**Live-site download bug, found and fixed alongside.** Traefik gzips small API responses and keeps
+`Content-Length` as the *compressed* size; the browser exposes that length but hands over the decoded body,
+so `frontend/lib/api.ts`'s truncation check (commit 609c8db) rejected every small result as "cut off".
+Reproduced in headless Edge on the live origin through the site's own XHR path: Markdown (215 declared vs
+4,210 received) **and Compress** (3,473 vs 3,796) both rejected. Large responses go out chunked with no
+length, which is why it was not noticed. Fix: backend exposes `Content-Encoding` over CORS (`main.py`,
+guarded by `tests/test_cors.py`) and the check skips encoded bodies. Both services deploy together.
+
+**Release.** Repo licensed MIT (`LICENSE`, also shipped in `mcp/`). npm publish runs from tag
+`mcp-v<version>` via `.github/workflows/mcp-publish.yml`, which needs the `NPM_TOKEN` repo secret.
 
 ## Maintenance: Daytona SDK 0.214 → 2.1.0 (2026-11-24)
 

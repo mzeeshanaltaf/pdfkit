@@ -1,0 +1,53 @@
+# Publishes mcp/ to npm as pdfkit-mcp-server, with provenance, when a tag like
+# `mcp-v0.1.0` is pushed. The tag must match mcp/package.json's version.
+#
+# Needs one repository secret, NPM_TOKEN: an npm granular access token with
+# publish rights on pdfkit-mcp-server. Provenance links the published tarball
+# to this workflow run, so users can verify it was built from this repo.
+name: Publish MCP server
+
+on:
+  push:
+    tags: ["mcp-v*"]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+
+      - name: Check the tag matches package.json
+        run: |
+          expected="mcp-v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json ($expected)" >&2
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run build
+
+      # Local tools and the safety checks only: the live-API half would put CI
+      # traffic on production and fail on its rate limit.
+      - name: Smoke test
+        run: npm run smoke
+        env:
+          SMOKE_LOCAL_ONLY: "1"
+
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

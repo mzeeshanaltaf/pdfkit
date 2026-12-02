@@ -1,8 +1,11 @@
-import { FolderX, Laptop, UserX } from "lucide-react";
+import { ArrowRight, FolderX, Laptop, UserX } from "lucide-react";
+import Link from "next/link";
 
 import { ToolCard } from "@/components/landing/tool-card";
+import { CodeBlock } from "@/components/mcp/code-block";
 import { SiteJsonLd } from "@/components/seo/json-ld";
-import { APP_DESCRIPTION, APP_TAGLINE } from "@/lib/constants";
+import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { MCP_COMMAND } from "@/lib/mcp";
 import { TOOLS } from "@/lib/tools";
 
 const PRINCIPLES = [
@@ -43,6 +46,26 @@ export default function HomePage() {
           {TOOLS.map((tool) => (
             <ToolCard key={tool.id} tool={tool} />
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-[1400px] px-4 pb-16 sm:px-6">
+        <div className="grid grid-cols-1 gap-6 rounded-xl border border-border bg-card p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-10 md:p-8">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">Working in a coding agent?</h2>
+            <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
+              Claude Code, Cursor, Codex and other MCP clients can run every tool on local files
+              through the {APP_NAME} MCP server.
+            </p>
+            <Link
+              href="/mcp"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              Set up the MCP server
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <CodeBlock code={`claude mcp add pdfkit -- ${MCP_COMMAND}`} label="Claude Code install command" />
         </div>
       </section>
 

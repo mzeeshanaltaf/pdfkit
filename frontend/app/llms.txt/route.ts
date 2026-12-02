@@ -1,4 +1,5 @@
 import { APP_DESCRIPTION, APP_NAME, MAX_UPLOAD_LABEL, SITE_URL } from "@/lib/constants";
+import { MCP_COMMAND, MCP_TOOLS } from "@/lib/mcp";
 import { TOOL_SEO } from "@/lib/seo/tool-content";
 import { TOOLS, toolHref } from "@/lib/tools";
 
@@ -44,6 +45,19 @@ function body(): string {
     );
   }
 
+  lines.push(
+    "",
+    "## MCP server for coding agents",
+    "",
+    `Coding agents (Claude Code, Cursor, Codex, VS Code, Gemini CLI) can use these tools on local`,
+    `files through the ${APP_NAME} MCP server, a stdio package started with \`${MCP_COMMAND}\`.`,
+    `Setup for each client: ${SITE_URL}/mcp`,
+    "",
+  );
+  for (const tool of MCP_TOOLS) {
+    lines.push(`- \`${tool.name}\`: ${tool.summary} (${tool.runs === "local" ? "runs locally" : tool.toolId === null ? "reads from the API, uploads nothing" : "uploads to the API"})`);
+  }
+
   lines.push("", "## Common questions", "");
 
   for (const tool of TOOLS) {
@@ -64,7 +78,8 @@ function body(): string {
     "- Retention: zero. Browser-side tools upload nothing; server-side tools delete the file",
     "  as the request ends.",
     `- Upload cap: ${MAX_UPLOAD_LABEL} per file, and only for the tools that use the server.`,
-    "- OCR languages: English is installed. The live list is served from `GET /ocr/languages`.",
+    "- OCR languages: 14 are installed, including English, German, French, Spanish, Arabic,",
+    "  Chinese, Hindi and Urdu. The live list is served from `GET /ocr/languages`.",
     "",
   );
 

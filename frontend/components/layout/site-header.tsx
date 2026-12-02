@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Mail } from "lucide-react";
+import { Bot, ChevronDown, Mail } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -77,8 +77,16 @@ export function SiteHeader() {
               );
             })}
 
-            {/* The header's Contact link is hidden below `sm`, so the menu carries it too. */}
+            {/* The header's MCP and Contact links are hidden below `sm`, so the menu carries them too. */}
             <DropdownMenuSeparator className="sm:hidden" />
+            <DropdownMenuItem asChild className="sm:hidden">
+              <Link href="/mcp" className="gap-2.5">
+                <span className="flex size-6 items-center justify-center rounded-md bg-muted">
+                  <Bot className="size-3.5" aria-hidden />
+                </span>
+                MCP for agents
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild className="sm:hidden">
               <Link href="/contact" className="gap-2.5">
                 <span className="flex size-6 items-center justify-center rounded-md bg-muted">
@@ -89,6 +97,15 @@ export function SiteHeader() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className={cn("hidden sm:inline-flex", pathname === "/mcp" && "bg-muted text-foreground")}
+        >
+          <Link href="/mcp">MCP</Link>
+        </Button>
 
         <Button
           asChild

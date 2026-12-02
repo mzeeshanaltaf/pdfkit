@@ -5,6 +5,7 @@ import { APP_NAME } from "@/lib/constants";
 import { TOOLS, toolHref } from "@/lib/tools";
 
 const SECONDARY_LINKS = [
+  { href: "/mcp", label: "MCP for coding agents" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy policy" },
 ] as const;

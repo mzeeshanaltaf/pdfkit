@@ -28,6 +28,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // does not exist. They sit below the homepage only because it links to all of them.
       priority: 0.8,
     })),
+    // Setup docs for coding agents: searched for by developers, so above the support pages.
+    {
+      url: `${SITE_URL}/mcp`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
     // Support pages. They are linked from every footer but are not what anyone searches
     // for, so they sit well below the tools.
     {
