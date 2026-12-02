@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/mcp/code-block";
 import { APP_NAME, MAX_UPLOAD_LABEL } from "@/lib/constants";
 import {
+  CLAUDE_ADD_COMMAND,
   MCP_CLIENTS,
   MCP_COMMAND,
   MCP_EXAMPLES,
@@ -100,7 +101,7 @@ export default function McpPage() {
           </p>
         </div>
         <div>
-          <CodeBlock code={`claude mcp add pdfkit -- ${MCP_COMMAND}`} label="Claude Code install command" />
+          <CodeBlock code={CLAUDE_ADD_COMMAND} label="Claude Code install command" />
           <p className="mt-3 text-sm text-muted-foreground">
             Needs Node.js {MCP_NODE_VERSION} or newer. Other clients are below.
           </p>

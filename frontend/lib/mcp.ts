@@ -10,6 +10,14 @@ export const MCP_PACKAGE = "pdfkit-mcp-server";
 export const MCP_NPM_URL = `https://www.npmjs.com/package/${MCP_PACKAGE}`;
 export const MCP_SOURCE_URL = "https://github.com/mzeeshanaltaf/pdfkit/tree/main/mcp";
 export const MCP_COMMAND = `npx -y ${MCP_PACKAGE}`;
+/**
+ * The `--` is quoted on purpose. PowerShell strips a bare `--` before it reaches an npm-installed
+ * CLI (`claude.ps1`, `codex.ps1`), and the CLI then rejects `-y` as an unknown option. A
+ * double-quoted `"--"` reaches the CLI as `--` in PowerShell, Command Prompt and POSIX shells
+ * alike; single quotes would not, because cmd passes them through literally.
+ */
+export const CLAUDE_ADD_COMMAND = `claude mcp add pdfkit "--" ${MCP_COMMAND}`;
+export const CODEX_ADD_COMMAND = `codex mcp add pdfkit "--" ${MCP_COMMAND}`;
 export const MCP_NODE_VERSION = "20.3";
 
 export type McpRuntime = "local" | "server";
@@ -69,8 +77,8 @@ export const MCP_CLIENTS: McpClient[] = [
     name: "Claude Code",
     where: "Run in your project folder",
     language: "shell",
-    code: `claude mcp add pdfkit -- ${MCP_COMMAND}`,
-    note: "Add --scope project to share it with your team through .mcp.json. On native Windows (not WSL), use: claude mcp add pdfkit -- cmd /c npx -y pdfkit-mcp-server",
+    code: CLAUDE_ADD_COMMAND,
+    note: `Works as-is in PowerShell, Command Prompt, bash and zsh. Keep the quotes around "--": PowerShell drops a bare -- and the command then fails with "unknown option '-y'". Add --scope project to share it with your team through .mcp.json. On native Windows, if the server does not connect, wrap npx in cmd /c: claude mcp add pdfkit "--" cmd /c ${MCP_COMMAND}`,
   },
   {
     id: "codex",
@@ -78,7 +86,7 @@ export const MCP_CLIENTS: McpClient[] = [
     where: "~/.codex/config.toml",
     language: "toml",
     code: `[mcp_servers.pdfkit]\ncommand = "npx"\nargs = ["-y", "${MCP_PACKAGE}"]`,
-    note: `Or run: codex mcp add pdfkit -- ${MCP_COMMAND}`,
+    note: `Or run: ${CODEX_ADD_COMMAND} (keep the quotes around "--", or PowerShell drops it).`,
   },
   {
     id: "cursor",

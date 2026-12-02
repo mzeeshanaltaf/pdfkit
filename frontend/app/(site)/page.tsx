@@ -5,7 +5,7 @@ import { ToolCard } from "@/components/landing/tool-card";
 import { CodeBlock } from "@/components/mcp/code-block";
 import { SiteJsonLd } from "@/components/seo/json-ld";
 import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/lib/constants";
-import { MCP_COMMAND } from "@/lib/mcp";
+import { CLAUDE_ADD_COMMAND } from "@/lib/mcp";
 import { TOOLS } from "@/lib/tools";
 
 const PRINCIPLES = [
@@ -65,7 +65,7 @@ export default function HomePage() {
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-          <CodeBlock code={`claude mcp add pdfkit -- ${MCP_COMMAND}`} label="Claude Code install command" />
+          <CodeBlock code={CLAUDE_ADD_COMMAND} label="Claude Code install command" />
         </div>
       </section>
 
