@@ -1,6 +1,6 @@
 {
   "name": "pdfkit-mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for PDFKit: compress, OCR, convert to Markdown/Word, merge, split, rotate, protect and unlock PDFs from your coding agent.",
   "keywords": [
     "mcp",

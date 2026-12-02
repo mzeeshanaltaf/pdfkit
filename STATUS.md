@@ -38,6 +38,12 @@ the 4,210-byte Markdown result accepted, and the live Compress page loads the fi
 sitemap, `llms.txt`, header/footer links. `pdfkit-mcp-server@0.1.0` published from tag `mcp-v0.1.0` with
 provenance (sigstore log index 4218144765).
 
+**`pdfkit-mcp-server@0.1.1` (2026-12-02).** Docs-only release so the npm page shows the README fix: install
+commands quote the `--` (`claude mcp add pdfkit "--" npx -y pdfkit-mcp-server`), because PowerShell strips a
+bare `--` before it reaches `claude.ps1`/`codex.ps1` and the CLI then rejects `-y`. Double quotes, not single:
+cmd passes `'--'` through literally. Verified in PowerShell, cmd and Git Bash for both CLIs. `/mcp` and the
+landing page read the same `CLAUDE_ADD_COMMAND` constant (`frontend/lib/mcp.ts`, commit `249ac99`).
+
 ## Maintenance: Daytona SDK 0.214 → 2.1.0 (2026-11-24)
 
 **Why.** The 2026-11-23 weekly `warm` run failed: `snapshot.yml` installed the SDK
