@@ -234,8 +234,16 @@ export function uploadAndProcess(
         // truncated-but-2xx through this deployment's proxy — the XHR still fires
         // `onload`, so the only way to catch it is to check what actually arrived
         // against what the server said it was sending.
+        //
+        // Only for an unencoded body. Traefik gzips small responses and keeps
+        // Content-Length as the *compressed* size, while the blob is the decoded bytes,
+        // so the two never match and every small result would be rejected. A truncated
+        // gzip stream fails to decode and lands in `onerror` instead. The backend exposes
+        // Content-Encoding over CORS for exactly this check.
         const declared = Number(request.getResponseHeader("Content-Length"));
-        if (Number.isFinite(declared) && declared > 0 && body.size !== declared) {
+        const encoding = request.getResponseHeader("Content-Encoding");
+        const encoded = encoding !== null && encoding.toLowerCase() !== "identity";
+        if (!encoded && Number.isFinite(declared) && declared > 0 && body.size !== declared) {
           reject(truncatedDownload());
           return;
         }

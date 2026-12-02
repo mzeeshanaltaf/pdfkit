@@ -60,6 +60,12 @@ app.add_middleware(
     # A cross-origin fetch() can only read headers listed here, and the UI needs
     # the download name and the before/after sizes.
     expose_headers=[
+        # Not set by this app: Traefik adds it when it gzips a small response,
+        # and keeps Content-Length as the *compressed* size. The browser reads
+        # that length but hands over the decoded body, so the UI's truncation
+        # check must be able to see the encoding to know the two cannot match.
+        # Exposing a header by name works whoever adds it.
+        "Content-Encoding",
         "Content-Disposition",
         "X-Original-Size",
         "X-Result-Size",
