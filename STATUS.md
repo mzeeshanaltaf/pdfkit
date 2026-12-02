@@ -44,6 +44,11 @@ bare `--` before it reaches `claude.ps1`/`codex.ps1` and the CLI then rejects `-
 cmd passes `'--'` through literally. Verified in PowerShell, cmd and Git Bash for both CLIs. `/mcp` and the
 landing page read the same `CLAUDE_ADD_COMMAND` constant (`frontend/lib/mcp.ts`, commit `249ac99`).
 
+**`--scope user` added to the Claude Code install command (2026-12-02).** The default (local) scope ties the
+server to the exact folder the command ran in, and `e:/…` and `E:/…` count as different folders, so the
+tools did not load in a VS Code session. Changed in `frontend/lib/mcp.ts` and `mcp/README.md`, and released
+as `pdfkit-mcp-server@0.1.2` (docs-only) so the npm page shows the new command.
+
 ## Maintenance: Daytona SDK 0.214 → 2.1.0 (2026-11-24)
 
 **Why.** The 2026-11-23 weekly `warm` run failed: `snapshot.yml` installed the SDK
