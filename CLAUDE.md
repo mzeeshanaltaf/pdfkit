@@ -2,7 +2,7 @@
 
 A self-hosted, iLovePDF-style web app offering 12 PDF tools. Workflow: pick files → configure in a right sidebar → big CTA → download. UI takes inspiration from the `iLovePDF/` reference screenshots but does not copy them.
 
-**Always read `STATUS.md` first** — it says which phase is in progress and what's already built. Full phase-by-phase task breakdown lives in `docs/phases/phase-N-*.md`. The original combined plan (kept for reference, not for task tracking) is `docs/PLAN.md`.
+**`STATUS.md`** is a short file covering current state, open items and deploy gotchas. Read it only when the task needs it: starting planned/phase work, deploying, touching Daytona/offload config, or when asked what's left. Don't read it for a self-contained fix. The full history up to 2026-12-05 is frozen in `docs/status-archive.md` (~3000 lines). **Never read that one whole**; grep it for a specific section. Full phase-by-phase task breakdown lives in `docs/phases/phase-N-*.md`. The original combined plan (kept for reference, not for task tracking) is `docs/PLAN.md`.
 
 ## Stack & architecture decisions
 
@@ -30,8 +30,9 @@ PDFToolkit/
 ├── iLovePDF/                 reference screenshots — local only (gitignored), don't copy pixel-for-pixel
 ├── docs/
 │   ├── PLAN.md                original full plan (reference only)
-│   └── phases/                phase-N-*.md — the actual task breakdown, work from these
-├── STATUS.md                  current progress — read this first
+│   ├── phases/                phase-N-*.md — the actual task breakdown, work from these
+│   └── status-archive.md      frozen pre-2026-12-05 session log — grep, never read whole
+├── STATUS.md                  current state + open items (short; read when needed)
 └── CLAUDE.md                  this file
 ```
 
@@ -59,10 +60,10 @@ PDFToolkit/
 
 ## Working across sessions
 
-Each phase in `docs/phases/` is sized for one session. At the start of a session:
-1. Read `STATUS.md` for current phase and any open notes.
+Each phase in `docs/phases/` is sized for one session. When starting planned work:
+1. Read `STATUS.md` for the current state and open items.
 2. Read that phase's `docs/phases/phase-N-*.md` for the task list and verification steps.
-3. At the end of the session, update `STATUS.md` (progress, decisions made, anything left half-done) before ending — the next session has no memory beyond these two files plus the code itself.
+3. At the end of the session, update `STATUS.md` **by editing it in place**: add or close open items, and change the "Where things stand" bullets. Don't append session write-ups. Detailed reasoning, measurements and verification belong in the commit message (or a lasting convention here in `CLAUDE.md`). `STATUS.md` must stay under ~100 lines.
 
 ## Deferred/skill notes
 - Use the `design-taste-frontend` skill when making UI/visual decisions (Phase 1 landing page, per-tool panels).

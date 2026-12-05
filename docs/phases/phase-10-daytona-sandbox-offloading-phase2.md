@@ -10,7 +10,7 @@ feature dark in production; turning it on is a deliberate, separate act (Phase 5
 ## Prerequisites
 
 - Phase 0 (`docs/phases/phase-10-daytona-sandbox-offloading-phase0.md`) — **done, GO**.
-  See `STATUS.md`'s "Phase 10 part 0" section for the full numbers; the ones that shape
+  See `docs/status-archive.md`'s "Phase 10 part 0" section for the full numbers; the ones that shape
   this phase are pulled into Context below.
 - Phase 1 (`docs/phases/phase-10-daytona-sandbox-offloading-phase1.md`) — **done and
   verified**. `backend/app/tools/remote_job.py` exists, is tested by
@@ -97,7 +97,7 @@ into a REPL and exits — Daytona needs something that stays up while `app/` is 
 the shim is exec'd into it.)
 
 Build and push it once, by hand, using the exact recipe Phase 0 already worked out the
-hard way (see `STATUS.md`'s "Resulting changes to the plan" under Phase 10 part 0) — this
+hard way (see `docs/status-archive.md`'s "Resulting changes to the plan" under Phase 10 part 0) — this
 is a one-off bootstrap for this phase; **Phase 5** is what turns it into a CI job with
 content-hash tagging:
 

@@ -15,7 +15,7 @@ throughput number — it builds infrastructure that is useful regardless of the 
 `DAYTONA_MIN_BYTES` value — but it should not be started if Phase 0 concluded the whole
 approach is dead.
 
-**Phase 0 ran on 2026-09-20 and returned GO** (full numbers in `STATUS.md`): 60 MB/s
+**Phase 0 ran on 2026-09-20 and returned GO** (full numbers in `docs/status-archive.md`): 60 MB/s
 median VPS↔Daytona throughput, 0.79 s create→ready, 50 ms for the `app/` tarball round
 trip, and a Daytona core 2.62× a VPS core on OCR. One result changes this phase's work:
 **`nproc` inside a sandbox reports the runner's cores, not the sandbox's quota** —

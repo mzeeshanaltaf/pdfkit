@@ -19,7 +19,7 @@ before touching this phase; nothing here changes it.
 ## Context — why Word/Markdown before Compress, reversing the plan's literal ordering
 
 The original plan's phase list said "compress (the real prize), then word, then
-markdown." Phase 0's real measurement (`STATUS.md`, "Phase 10 part 0") overturned that
+markdown." Phase 0's real measurement (`docs/status-archive.md`, "Phase 10 part 0") overturned that
 ordering:
 
 | operation | sandbox (4 vCPU) | local (VPS) | speedup |
@@ -34,7 +34,7 @@ Compress's 1.75× is below the plan's own "≥2×" bar, and the whole operation 
 sub-step through the same `ocr_to_path` (`ocr.py:220`) that OCR itself uses when
 `ocr_mode` calls for it, and `pdf2docx`'s own layout rebuild is real per-page CPU work — so
 they inherit OCR's favorable economics whenever OCR fires, and are at worst "compress-like"
-otherwise. STATUS.md's own conclusion: **"Order by compute-per-byte... OCR first, then
+otherwise. The archived status log's conclusion: **"Order by compute-per-byte... OCR first, then
 PDF→Word / PDF→Markdown, Compress last."** This phase follows that: Word and Markdown
 first (either order between the two is fine, they're independent), Compress last.
 

@@ -46,7 +46,7 @@ distinguish three of them:
 | Evidence in the backend container log | Means |
 |---|---|
 | **no `orphan sweep:` line at boot** | `DAYTONA_ENABLED` is not `true` *in that process* — `main.py:44` never calls the sweep. The single cleanest tell. |
-| `offload of ocr abandoned, falling back locally: provision failed: …` | It tried. **Leading suspect**: `DAYTONA_SNAPSHOT` was left at its default `pdfkit-toolchain` (`config.py:129`) instead of the CI content-hashed `pdfkit-toolchain-04701fea2e5e` that STATUS.md §"The one thing left on Phase 10" specifies. If the hand-built snapshot is gone, every provision fails and falls back silently. |
+| `offload of ocr abandoned, falling back locally: provision failed: …` | It tried. **Leading suspect**: `DAYTONA_SNAPSHOT` was left at its default `pdfkit-toolchain` (`config.py:129`) instead of the CI content-hashed `pdfkit-toolchain-04701fea2e5e` that `docs/status-archive.md` §"The one thing left on Phase 10" specifies. If the hand-built snapshot is gone, every provision fails and falls back silently. |
 | `all 2 remote slots are busy; running ocr locally` | concurrency, not configuration |
 | **none of the above, job just ran slowly** | `eligible()` refused — `DAYTONA_OPERATIONS` overridden, or the thresholds raised. This is the invisible case Phase 2's instrumentation closes. |
 
@@ -59,7 +59,7 @@ distinguish three of them:
 3. `docker inspect` the running container's resolved environment. Coolify's UI value and
    the running container's value can differ — `config.py` reads env **at import**, so a
    *restart* of a stale container keeps the old environment; only a redeploy changes it.
-   Compare the running `DAYTONA_SNAPSHOT` against the CI-built name from `STATUS.md`.
+   Compare the running `DAYTONA_SNAPSHOT` against the CI-built name from `docs/status-archive.md`.
 4. `GET /sandbox?labels=…` against the Daytona API to check for stragglers left over from
    a failed or interrupted batch.
 
